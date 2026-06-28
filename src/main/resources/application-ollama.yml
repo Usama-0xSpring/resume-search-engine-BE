@@ -1,0 +1,21 @@
+spring:
+  ai:
+    model:
+      chat: ollama
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      init:
+        pull-model-strategy: never
+      chat:
+        model: llama3.1:8b
+        temperature: 0.2
+      embedding:
+        model: mxbai-embed-large
+
+spring.ai.model.embedding: ollama
+
+app:
+  ai:
+    provider: ollama
+    model-name: llama3.1:8b
+    embedding-model-name: mxbai-embed-large

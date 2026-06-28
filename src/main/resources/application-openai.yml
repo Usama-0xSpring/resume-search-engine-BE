@@ -1,0 +1,20 @@
+spring:
+  ai:
+    model:
+      chat: openai
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        model: gpt-4o-mini
+        temperature: 0.2
+        max-tokens: 2200
+      embedding:
+        model: text-embedding-3-small
+
+spring.ai.model.embedding: openai
+
+app:
+  ai:
+    provider: openai
+    model-name: gpt-4o-mini
+    embedding-model-name: text-embedding-3-small

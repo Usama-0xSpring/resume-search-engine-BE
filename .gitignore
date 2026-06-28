@@ -1,0 +1,14 @@
+target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+work/storage/
+work/data/
+org/
+outputs/
+pom.xml
+resume-analyzer.http
+scripts/
+work/
+

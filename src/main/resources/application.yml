@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: resume-analyzer
+  autoconfigure:
+    exclude:
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiImageAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioSpeechAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration
+      - org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration
+  datasource:
+    url: jdbc:h2:file:./work/data/resume-analyzer-db;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  ai:
+    model:
+      chat: none
+
+spring.ai.model.embedding: none
+spring.ai.model.embedding.text: none
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    name: Resume Analyzer
+    description: Learning project for Spring Boot and Spring AI
+
+app:
+  ai:
+    provider: none
+    model-name: not-configured
+    embedding-model-name: not-configured
+  storage:
+    location: ./work/storage/resumes
+  analysis:
+    max-resume-characters: 14000
+    preview-characters: 220
+  matching:
+    max-resume-characters-for-embedding: 12000
+    max-job-description-characters-for-embedding: 8000
+    max-resume-characters-for-prompt: 11000
+    max-job-description-characters-for-prompt: 5500
+    semantic-weight: 0.65
+    llm-weight: 0.35
+
+logging:
+  level:
+    com.example.resumeanalyzer: INFO

@@ -1,0 +1,23 @@
+spring:
+  ai:
+    model:
+      chat: google-genai
+    google:
+      genai:
+        api-key: ${GOOGLE_API_KEY:${GEMINI_API_KEY:}}
+        chat:
+          model: ${GOOGLE_GENAI_CHAT_MODEL:gemini-2.5-flash}
+          temperature: 0.2
+          max-output-tokens: 2200
+        embedding:
+          api-key: ${GOOGLE_API_KEY:${GEMINI_API_KEY:}}
+          text:
+            model: ${GOOGLE_GENAI_EMBEDDING_MODEL:gemini-embedding-001}
+
+spring.ai.model.embedding.text: google-genai
+
+app:
+  ai:
+    provider: google-genai
+    model-name: ${GOOGLE_GENAI_CHAT_MODEL:gemini-2.5-flash}
+    embedding-model-name: ${GOOGLE_GENAI_EMBEDDING_MODEL:gemini-embedding-001}

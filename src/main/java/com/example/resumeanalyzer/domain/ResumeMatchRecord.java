@@ -34,21 +34,21 @@ public class ResumeMatchRecord
     @Column(nullable = false)
     private Double         finalScore;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String         matchedSkillsJson;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String         missingSkillsJson;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String         strengthsJson;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String         weaknessesJson;
     @Column(nullable = false, length = 4000)
     private String         summary;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String         explanation;
     @Column(nullable = false)
     private String         provider;

@@ -5,7 +5,8 @@ This project is a learning-focused full-stack application based on your architec
 - Spring Boot backend for upload, extraction, persistence, and AI orchestration
 - Spring AI integration for structured resume analysis
 - Angular frontend for practicing the complete browser-to-LLM flow
-- H2 for local persistence
+- PostgreSQL for application persistence
+- PGVector for semantic search storage
 - Actuator for health and metrics
 
 ## What You Learn
@@ -14,7 +15,7 @@ This project is a learning-focused full-stack application based on your architec
 - Multipart file upload handling
 - Text extraction from `PDF`, `DOCX`, and `TXT`
 - Layered service design
-- Persistence with Spring Data JPA and H2
+- Persistence with Spring Data JPA and PostgreSQL
 - Spring AI prompt design and structured output parsing
 - Angular standalone components, routing, and typed HTTP integration
 - Full-stack local development with a backend API and frontend proxy
@@ -55,7 +56,7 @@ Frontend mapping:
 - Angular 21
 - Spring Web
 - Spring Data JPA
-- H2 Database
+- PostgreSQL
 - Spring Boot Actuator
 - Apache PDFBox
 - Apache POI
@@ -112,7 +113,22 @@ $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 
-### 2. Pick an AI Provider
+### 2. Start PostgreSQL
+
+Run the local database:
+
+```powershell
+docker compose up -d
+```
+
+This starts PostgreSQL with the `vector` extension enabled and uses:
+
+- database: `resume_checker`
+- username: `postgres`
+- password: `root`
+- host port: `5433`
+
+### 3. Pick an AI Provider
 
 #### Option A: Ollama
 
@@ -137,7 +153,7 @@ $env:GOOGLE_API_KEY = "your-key"
 .\scripts\run-app.ps1 -Profile google-genai
 ```
 
-### 3. Run the Angular Frontend
+### 4. Run the Angular Frontend
 
 The machine's default Node installation is too old for modern Angular, so the frontend uses the bundled Codex Node runtime through helper scripts.
 
@@ -172,7 +188,6 @@ GET /api/v1/resumes/{resumeId}/analysis/latest
 GET /actuator/health
 GET /actuator/info
 GET /actuator/metrics
-GET /h2-console
 ```
 
 ## Example Workflow
@@ -180,7 +195,7 @@ GET /h2-console
 1. Upload a resume from Angular.
 2. Angular sends it to the Spring Boot upload endpoint.
 3. The backend stores the file locally and extracts text.
-4. The extracted text is stored in H2.
+4. The extracted text is stored in PostgreSQL.
 5. Spring AI sends a structured prompt to the configured LLM.
 6. The response is parsed and persisted.
 7. Angular fetches and renders the structured result.
@@ -200,7 +215,6 @@ GET /h2-console
 
 ## Good Next Enhancements
 
-- PostgreSQL instead of H2
 - Docker Compose for backend plus database
 - Authentication with Spring Security
 - User accounts and saved resume history

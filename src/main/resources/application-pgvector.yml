@@ -1,0 +1,12 @@
+app:
+  vector-store:
+    pgvector:
+      enabled: true
+      schema: ${PGVECTOR_SCHEMA:public}
+      table-name: ${PGVECTOR_TABLE_NAME:resume_search_vectors}
+      initialize-schema: ${PGVECTOR_INITIALIZE_SCHEMA:true}
+      remove-existing-vector-store-table: ${PGVECTOR_REMOVE_EXISTING_TABLE:false}
+      distance-type: ${PGVECTOR_DISTANCE_TYPE:COSINE_DISTANCE}
+      index-type: ${PGVECTOR_INDEX_TYPE:HNSW}
+      dimensions: ${PGVECTOR_DIMENSIONS:768}
+      max-document-batch-size: ${PGVECTOR_MAX_BATCH_SIZE:1000}

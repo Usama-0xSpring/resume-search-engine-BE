@@ -29,7 +29,7 @@ public class ResumeAnalysisRecord
     @Column(nullable = false)
     private String         modelName;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String         analysisJson;
     @Column(nullable = false)
     private Integer        overallScore;

@@ -1,84 +1,126 @@
-# Resume Analyzer with Spring Boot, Spring AI, and Angular
+# Resume Checker AI
 
-This project is a learning-focused full-stack application based on your architecture:
+Resume Checker AI is a full-stack Spring Boot and Angular application for learning and demonstrating modern AI-assisted hiring workflows.
 
-- Spring Boot backend for upload, extraction, persistence, and AI orchestration
-- Spring AI integration for structured resume analysis
-- Angular frontend for practicing the complete browser-to-LLM flow
-- H2 for local persistence
-- Actuator for health and metrics
+It currently includes:
 
-## What You Learn
+- `Architecture 1`: resume upload, text extraction, and structured AI analysis
+- `Architecture 2`: resume-to-job matching with embeddings, cosine similarity, scoring, and LLM explanation
+- `Architecture 3`: semantic resume search with PGVector-backed indexing and retrieval
 
-- Spring Boot 4 application structure
-- Multipart file upload handling
-- Text extraction from `PDF`, `DOCX`, and `TXT`
-- Layered service design
-- Persistence with Spring Data JPA and H2
-- Spring AI prompt design and structured output parsing
-- Angular standalone components, routing, and typed HTTP integration
-- Full-stack local development with a backend API and frontend proxy
+## Core Capabilities
 
-## Architecture Mapping
-
-Backend mapping:
-
-- `REST API Layer`
-  - `ResumeUploadController`
-  - `AnalysisController`
-- `Service Layer`
-  - `ResumeProcessingService`
-  - `TextExtractionService`
-  - `ResumeAnalysisService`
-- `LLM Integration Layer`
-  - `ResumeAnalysisPromptBuilder`
-  - `SpringAiResumeAnalyzerClient`
-  - `StructuredResponseParser`
-- `File Storage`
-  - `FileStorageService`
-- `Application Database`
-  - `ResumeDocument`
-  - `ResumeAnalysisRecord`
-
-Frontend mapping:
-
-- `Angular UI`
-  - `DashboardComponent`
-  - `ResumeApiService`
-  - typed models in `frontend/src/app/models`
+- Upload resumes in `PDF`, `DOCX`, and `TXT`
+- Extract and persist resume text
+- Generate structured resume analysis with Spring AI
+- Create and manage job descriptions
+- Match resumes against job descriptions using embeddings plus LLM reasoning
+- Index resumes into PGVector for semantic search
+- Search ranked candidates using natural language queries
+- Use `OpenAI`, `Ollama`, or `Google Gemini` through Spring profiles
+- Explore the complete flow through an Angular frontend
 
 ## Tech Stack
 
 - Java 21
 - Spring Boot 4.1
 - Spring AI 2.0
-- Angular 21
 - Spring Web
 - Spring Data JPA
-- H2 Database
-- Spring Boot Actuator
+- PostgreSQL
+- PGVector
+- Angular 21
 - Apache PDFBox
 - Apache POI
+- Spring Boot Actuator
+- Docker Compose
+
+## Architecture Coverage
+
+### Architecture 1: Basic Resume Analyzer
+
+- Resume upload API
+- Local file storage
+- PDF, DOCX, and TXT text extraction
+- Structured resume analysis using Spring AI `ChatClient`
+- Parsed JSON response persistence
+
+### Architecture 2: Resume Matcher
+
+- Job description management
+- Resume and job embedding generation
+- Cosine similarity scoring
+- LLM-powered explanation and final scoring
+- Ranked candidate matching results
+
+### Architecture 3: Resume Search Engine
+
+- Resume chunking
+- Embedding generation for search indexing
+- PGVector-based vector storage
+- Semantic search with ranked candidate retrieval
+- Search-focused frontend workflow
 
 ## Project Structure
 
 ```text
-src/main/java/com/example/resumeanalyzer
-|- config
-|- controller
-|- domain
-|- dto
-|- exception
-|- integration/llm
-|- repository
-\- service
+Resume Checker ai
+|- docker
+|- scripts
+|- src/main/java/com/example/resumeanalyzer
+|  |- config
+|  |- controller
+|  |- domain
+|  |- dto
+|  |- exception
+|  |- integration/llm
+|  |- repository
+|  \- service
+|- src/main/resources
+|- docker-compose.yml
+\- README.md
 
 frontend
 |- src/app/models
 |- src/app/pages/dashboard
+|- src/app/pages/jobs
+|- src/app/pages/matches
+|- src/app/pages/resumes
+|- src/app/pages/search
 |- src/app/services
 \- proxy.conf.json
 ```
+
+## Backend Modules
+
+### Controllers
+
+- `ResumeUploadController`
+- `AnalysisController`
+- `JobDescriptionController`
+- `ResumeMatchController`
+- `ResumeSearchController`
+
+### Services
+
+- `ResumeProcessingService`
+- `TextExtractionService`
+- `ResumeAnalysisService`
+- `JobDescriptionService`
+- `ResumeMatchService`
+- `ResumeSearchIndexService`
+- `ResumeSemanticSearchService`
+- `EmbeddingService`
+- `SimilarityService`
+- `ScoreCalculationService`
+
+### Persistence
+
+- `resume_documents`
+- `resume_analysis_records`
+- `job_descriptions`
+- `resume_match_records`
+- `resume_search_vectors`
 
 ## Supported AI Providers
 
@@ -92,62 +134,102 @@ Each provider has its own Spring profile:
 - `application-ollama.yml`
 - `application-google-genai.yml`
 
-## Before You Run
+The PGVector search layer is enabled through:
 
-### 1. Use Java 21 for Maven
+- `application-pgvector.yml`
 
-On this machine, Maven was pointing to Java 11 by default, but this project targets Java 21.
+## Local Setup
 
-Use:
+### 1. Use Java 21
 
-```powershell
-.\scripts\test.ps1
-.\scripts\run-app.ps1 -Profile ollama
-```
-
-Or set it manually:
+If Maven is not already using Java 21:
 
 ```powershell
 $env:JAVA_HOME = "C:\Program Files\Java\jdk-21"
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 
-### 2. Pick an AI Provider
-
-#### Option A: Ollama
-
-Best for local learning and zero API cost.
+### 2. Start PostgreSQL + PGVector
 
 ```powershell
-ollama pull llama3.1:8b
-.\scripts\run-app.ps1 -Profile ollama
+docker compose up -d
 ```
 
-#### Option B: OpenAI
+Default local database configuration:
+
+- host: `localhost`
+- port: `5433`
+- database: `resume_checker`
+- username: `postgres`
+- password: `root`
+
+### 3. Set Active Profile and Environment Variables
+
+Recommended active profiles:
+
+- `google-genai,pgvector`
+- `openai,pgvector`
+- `ollama,pgvector`
+
+Example for Gemini:
 
 ```powershell
-$env:OPENAI_API_KEY = "your-key"
-.\scripts\run-app.ps1 -Profile openai
-```
-
-#### Option C: Gemini
-
-```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5433/resume_checker"
+$env:SPRING_DATASOURCE_USERNAME = "postgres"
+$env:SPRING_DATASOURCE_PASSWORD = "root"
 $env:GOOGLE_API_KEY = "your-key"
-.\scripts\run-app.ps1 -Profile google-genai
 ```
 
-### 3. Run the Angular Frontend
+Example for OpenAI:
 
-The machine's default Node installation is too old for modern Angular, so the frontend uses the bundled Codex Node runtime through helper scripts.
+```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5433/resume_checker"
+$env:SPRING_DATASOURCE_USERNAME = "postgres"
+$env:SPRING_DATASOURCE_PASSWORD = "root"
+$env:OPENAI_API_KEY = "your-key"
+```
 
-Run the frontend:
+Example for Ollama:
+
+```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5433/resume_checker"
+$env:SPRING_DATASOURCE_USERNAME = "postgres"
+$env:SPRING_DATASOURCE_PASSWORD = "root"
+ollama pull llama3.1:8b
+```
+
+## Run the Backend
+
+Using helper scripts:
+
+```powershell
+.\scripts\run-app.ps1 -Profile google-genai -EnablePgvector
+```
+
+Other examples:
+
+```powershell
+.\scripts\run-app.ps1 -Profile openai -EnablePgvector
+.\scripts\run-app.ps1 -Profile ollama -EnablePgvector
+```
+
+Run tests:
+
+```powershell
+.\scripts\test.ps1
+```
+
+## Run the Frontend
+
+The frontend lives in the sibling `frontend` directory and uses the helper scripts from the backend project.
+
+Run Angular:
 
 ```powershell
 .\scripts\run-frontend.ps1
 ```
 
-Build the frontend:
+Build Angular:
 
 ```powershell
 .\scripts\build-frontend.ps1
@@ -159,9 +241,17 @@ Run frontend tests:
 .\scripts\test-frontend.ps1
 ```
 
-The Angular dev server runs on `http://localhost:4200` and proxies `/api` plus `/actuator` to the Spring Boot backend at `http://localhost:8080`.
+Frontend URL:
 
-## API Endpoints
+- [http://localhost:4200](http://localhost:4200)
+
+Backend URL:
+
+- [http://localhost:8080](http://localhost:8080)
+
+## REST API Overview
+
+### Resume Upload and Analysis
 
 ```http
 POST /api/v1/resumes
@@ -169,57 +259,112 @@ GET /api/v1/resumes
 GET /api/v1/resumes/{resumeId}
 POST /api/v1/resumes/{resumeId}/analysis
 GET /api/v1/resumes/{resumeId}/analysis/latest
+```
+
+### Job Descriptions
+
+```http
+POST /api/job-descriptions
+GET /api/job-descriptions
+GET /api/job-descriptions/{jobDescriptionId}
+```
+
+### Resume Matching
+
+```http
+POST /api/job-descriptions/{jobDescriptionId}/match/{resumeId}
+POST /api/job-descriptions/{jobDescriptionId}/match-all
+GET /api/job-descriptions/{jobDescriptionId}/matches
+GET /api/resumes/{resumeId}/matches
+```
+
+### Resume Search
+
+```http
+POST /api/resume-search/index/{resumeId}
+POST /api/resume-search/index-all
+DELETE /api/resume-search/index/{resumeId}
+GET /api/resume-search/index/{resumeId}/status
+POST /api/resume-search/search
+```
+
+### Monitoring
+
+```http
 GET /actuator/health
 GET /actuator/info
 GET /actuator/metrics
-GET /h2-console
 ```
 
-## Example Workflow
+## Example End-to-End Flows
 
-1. Upload a resume from Angular.
-2. Angular sends it to the Spring Boot upload endpoint.
-3. The backend stores the file locally and extracts text.
-4. The extracted text is stored in H2.
-5. Spring AI sends a structured prompt to the configured LLM.
-6. The response is parsed and persisted.
-7. Angular fetches and renders the structured result.
+### Flow 1: Resume Analysis
+
+1. Upload a resume.
+2. Extract text from the document.
+3. Save the resume and extracted text in PostgreSQL.
+4. Send structured analysis prompt to the configured LLM.
+5. Parse and store the structured result.
+6. Render the analysis in Angular.
+
+### Flow 2: Resume Matching
+
+1. Upload and analyze resumes.
+2. Create a job description.
+3. Generate embeddings for resume text and job description text.
+4. Calculate semantic similarity.
+5. Ask the LLM for strengths, gaps, summary, and final scoring.
+6. Save match history and ranked results.
+
+### Flow 3: Resume Search
+
+1. Upload resumes.
+2. Chunk resume text for indexing.
+3. Generate embeddings.
+4. Store chunks in PGVector.
+5. Search with a natural language query.
+6. Return ranked candidates with similarity scores.
+
+## Database Notes
+
+- The application now uses `PostgreSQL` for relational persistence.
+- `PGVector` is used for Architecture 3 semantic search storage.
+- The vector store table is `resume_search_vectors`.
+- Large text entity fields are mapped to PostgreSQL `text`.
+
+## Frontend Pages
+
+- `Dashboard`
+- `Resumes`
+- `Jobs`
+- `Matches`
+- `Search`
 
 ## Suggested Learning Path
 
-1. Read `ResumeUploadController` and `ResumeProcessingService`.
-2. Follow `FileStorageService` and `TextExtractionService`.
-3. Open the extractor implementations for `PDF`, `DOCX`, and `TXT`.
-4. Read `ResumeAnalysisPromptBuilder`.
-5. Read `SpringAiResumeAnalyzerClient`.
-6. Read `StructuredResponseParser`.
-7. Follow `ResumeAnalysisService`.
+1. Start with `ResumeUploadController` and `ResumeProcessingService`.
+2. Follow the text extraction flow in `TextExtractionService`.
+3. Read `ResumeAnalysisPromptBuilder` and `StructuredResponseParser`.
+4. Follow `ResumeAnalysisService`.
+5. Read `JobDescriptionService` and `ResumeMatchService`.
+6. Inspect `EmbeddingService`, `SimilarityService`, and match scoring.
+7. Read `ResumeSearchIndexService` and `ResumeSemanticSearchService`.
 8. Open `frontend/src/app/services/resume-api.service.ts`.
-9. Open `frontend/src/app/pages/dashboard/dashboard.component.ts`.
-10. Run both apps together and exercise the full flow in the browser.
-
-## Good Next Enhancements
-
-- PostgreSQL instead of H2
-- Docker Compose for backend plus database
-- Authentication with Spring Security
-- User accounts and saved resume history
-- Job description matching
-- Async processing with queues
-- Prompt evaluation tests
+9. Explore the Angular pages under `frontend/src/app/pages`.
+10. Run all three flows from the browser.
 
 ## Quick Commands
 
-Backend tests:
+Start database:
 
 ```powershell
-.\scripts\test.ps1
+docker compose up -d
 ```
 
-Run backend with Ollama:
+Run backend:
 
 ```powershell
-.\scripts\run-app.ps1 -Profile ollama
+.\scripts\run-app.ps1 -Profile google-genai -EnablePgvector
 ```
 
 Run frontend:
@@ -227,3 +372,15 @@ Run frontend:
 ```powershell
 .\scripts\run-frontend.ps1
 ```
+
+Run backend tests:
+
+```powershell
+.\scripts\test.ps1
+```
+
+## Notes
+
+- If you use pgAdmin, connect to PostgreSQL on port `5433`, not the local Windows PostgreSQL service on `5432`.
+- If the app starts but tables are missing, verify the active datasource points to `resume_checker`.
+- If Maven uses the wrong Java version, set `JAVA_HOME` to JDK 21 before running scripts.

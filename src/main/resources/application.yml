@@ -8,13 +8,10 @@ spring:
       - org.springframework.ai.model.openai.autoconfigure.OpenAiAudioTranscriptionAutoConfiguration
       - org.springframework.ai.model.openai.autoconfigure.OpenAiModerationAutoConfiguration
   datasource:
-    url: jdbc:h2:file:./work/data/resume-analyzer-db;AUTO_SERVER=TRUE
-    username: sa
-    password:
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/resume_checker}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
       ddl-auto: update
@@ -22,6 +19,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        jdbc:
+          lob:
+            non_contextual_creation: true
   servlet:
     multipart:
       max-file-size: 10MB
@@ -64,6 +64,24 @@ app:
     max-job-description-characters-for-prompt: 5500
     semantic-weight: 0.65
     llm-weight: 0.35
+  search:
+    chunk-size: 1800
+    chunk-overlap: 200
+    max-index-characters: 20000
+    default-top-k: 10
+    default-min-score: 0.55
+    enable-llm-summary: false
+  vector-store:
+    pgvector:
+      enabled: false
+      schema: public
+      table-name: resume_search_vectors
+      initialize-schema: true
+      remove-existing-vector-store-table: false
+      distance-type: COSINE_DISTANCE
+      index-type: HNSW
+      dimensions: 768
+      max-document-batch-size: 1000
 
 logging:
   level:

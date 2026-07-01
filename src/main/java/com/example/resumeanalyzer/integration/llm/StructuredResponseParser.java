@@ -40,7 +40,7 @@ public class StructuredResponseParser
         }
     }
 
-    private ResumeAnalysisResult parseJsonObject(String rawContent) throws Exception
+    private ResumeAnalysisResult parseJsonObject(String rawContent)
     {
         String normalizedJson = extractJsonObject(rawContent);
         JsonNode root = this.objectMapper.readTree(normalizedJson);

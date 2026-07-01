@@ -22,15 +22,15 @@ public class JobDescription
     @Column(nullable = false)
     private String  title;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String  descriptionText;
     @Lob
-    @Column(columnDefinition = "CLOB")
+    @Column(columnDefinition = "text")
     private String  requiredSkillsText;
     @Column(nullable = false)
     private String  sourceType;
     @Lob
-    @Column(columnDefinition = "CLOB")
+    @Column(columnDefinition = "text")
     private String  embeddingJson;
     @Column
     private String  embeddingProvider;
@@ -152,4 +152,3 @@ public class JobDescription
         return updatedAt;
     }
 }
-

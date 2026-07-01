@@ -59,6 +59,30 @@ public class EmbeddingService
         return embedding;
     }
 
+    public float[] generateEmbedding(String text, int maxCharacters)
+    {
+        if (!StringUtils.hasText(text))
+        {
+            throw new ResumeProcessingException("Cannot generate an embedding for empty text.");
+        }
+
+        EmbeddingModel embeddingModel = this.modelResolver.resolveEmbeddingModel();
+        float[] embedding = embeddingModel.embed(prepareText(text, maxCharacters));
+        log.debug("Generated on-demand embedding. provider={}, model={}, dimensions={}",
+                  this.aiProperties.getProvider(), this.aiProperties.getEmbeddingModelName(), embedding.length);
+        return embedding;
+    }
+
+    public String writeEmbeddingJson(float[] embedding)
+    {
+        return writeEmbedding(embedding);
+    }
+
+    public float[] readEmbeddingJson(String embeddingJson)
+    {
+        return readEmbedding(embeddingJson);
+    }
+
     @Transactional
     public float[] getOrCreateJobDescriptionEmbedding(JobDescription jobDescription)
     {

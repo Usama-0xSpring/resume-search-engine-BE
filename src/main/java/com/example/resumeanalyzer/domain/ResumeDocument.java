@@ -34,10 +34,10 @@ public class ResumeDocument
     @Column(nullable = false)
     private String       storagePath;
     @Lob
-    @Column(nullable = false, columnDefinition = "CLOB")
+    @Column(nullable = false, columnDefinition = "text")
     private String       extractedText;
     @Lob
-    @Column(columnDefinition = "CLOB")
+    @Column(columnDefinition = "text")
     private String       embeddingJson;
     @Column
     private String       embeddingProvider;
